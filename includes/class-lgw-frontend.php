@@ -1,0 +1,146 @@
+<?php
+/**
+ * Botão "Continuar com o Google", One Tap, shortcode e estilos.
+ *
+ * @package Login_Google_WooCommerce
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+final class LGW_Frontend {
+
+	/** Indica que algum botão foi impresso e o script do Google precisa ser carregado. */
+	private static $needs_script = false;
+
+	public static function init() {
+		if ( ! LGW_Settings::is_ready() ) {
+			return;
+		}
+		if ( LGW_Settings::get( 'loc_wp_login' ) ) {
+			add_action( 'login_form', array( __CLASS__, 'print_button' ) );
+			add_action( 'register_form', array( __CLASS__, 'print_button' ) );
+			add_action( 'login_footer', array( __CLASS__, 'print_script' ) );
+		}
+		if ( LGW_Settings::get( 'loc_myaccount' ) ) {
+			// Topo dos formulários de login e cadastro (dentro do cartão), seguido do separador "ou".
+			add_action( 'woocommerce_login_form_start', array( __CLASS__, 'print_wc_button' ) );
+			add_action( 'woocommerce_register_form_start', array( __CLASS__, 'print_wc_button' ) );
+		}
+		if ( LGW_Settings::get( 'loc_checkout' ) ) {
+			add_action( 'woocommerce_before_checkout_form', array( __CLASS__, 'print_checkout_button' ), 5 );
+		}
+		add_shortcode( 'lgw_google_login', array( __CLASS__, 'shortcode' ) );
+		add_action( 'wp_head', array( __CLASS__, 'print_styles' ) );
+		add_action( 'login_head', array( __CLASS__, 'print_styles' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'print_script' ) );
+	}
+
+	private static function button_html( $context = '' ) {
+		if ( is_user_logged_in() ) {
+			return '';
+		}
+		self::$needs_script = true;
+
+		$out = '<div class="lgw-google-login" data-context="' . esc_attr( $context ) . '">';
+
+		$err = isset( $_GET[ LGW_Login::ERROR_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ LGW_Login::ERROR_ARG ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( $err ) {
+			$out .= '<p class="lgw-google-login__error" role="alert">' . esc_html( LGW_Login::error_message( $err ) ) . '</p>';
+		}
+
+		$out .= sprintf(
+			'<div class="g_id_signin" data-type="standard" data-size="large" data-width="320" data-text="%s" data-shape="%s" data-theme="%s" data-logo_alignment="center" data-locale="pt-BR"></div>',
+			esc_attr( LGW_Settings::get( 'btn_text' ) ),
+			esc_attr( LGW_Settings::get( 'btn_shape' ) ),
+			esc_attr( LGW_Settings::get( 'btn_theme' ) )
+		);
+		$out .= '</div>';
+		return $out;
+	}
+
+	public static function print_button() {
+		echo self::button_html( current_filter() ); // phpcs:ignore WordPress.Security.EscapeOutput -- escapado em button_html()
+	}
+
+	/** Botão no topo dos formulários do WooCommerce, com separador "ou". */
+	public static function print_wc_button() {
+		// No checkout o botão já aparece no topo da página; evita duplicar dentro do login recolhível.
+		if ( LGW_Settings::get( 'loc_checkout' ) && function_exists( 'is_checkout' ) && is_checkout() ) {
+			return;
+		}
+		$html = self::button_html( current_filter() );
+		if ( '' === $html ) {
+			return;
+		}
+		$label = 'woocommerce_register_form_start' === current_filter() ? 'ou cadastre-se com seu e-mail' : 'ou entre com seu e-mail';
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput -- escapado em button_html()
+		echo '<div class="lgw-google-login__divider" role="separator"><span>' . esc_html( $label ) . '</span></div>';
+	}
+
+	public static function print_styles() {
+		if ( is_user_logged_in() ) {
+			return;
+		}
+		?>
+		<style id="lgw-css">
+			.lgw-google-login{display:flex;flex-direction:column;align-items:center;width:100%;margin:4px 0 12px;}
+			.lgw-google-login .g_id_signin{min-height:44px;display:flex;justify-content:center;max-width:100%;}
+			.lgw-google-login__error{color:#b32d2e;margin:0 0 8px;text-align:center;font-size:14px;}
+			.lgw-google-login__divider{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 16px;color:#6b7280;font-size:13px;}
+			.lgw-google-login__divider::before,.lgw-google-login__divider::after{content:"";flex:1;height:1px;background:#d9dee3;}
+			.lgw-google-login--checkout{margin:0 0 20px;text-align:center;}
+			.lgw-google-login--checkout p{margin:0 0 6px;}
+			#loginform .lgw-google-login{margin:8px 0 16px;}
+		</style>
+		<?php
+	}
+
+	public static function print_checkout_button() {
+		if ( is_user_logged_in() ) {
+			return;
+		}
+		echo '<div class="lgw-google-login--checkout">';
+		echo '<p style="margin:0 0 4px;">' . esc_html__( 'Já tem conta Google? Entre com um clique:', 'login-google-woocommerce' ) . '</p>';
+		self::print_button();
+		echo '</div>';
+	}
+
+	public static function shortcode() {
+		return self::button_html( 'shortcode' );
+	}
+
+	public static function print_script() {
+		if ( is_user_logged_in() ) {
+			return;
+		}
+		$one_tap = LGW_Settings::get( 'one_tap' ) && ! is_admin() && 'login_footer' !== current_filter();
+		if ( ! self::$needs_script && ! $one_tap ) {
+			return;
+		}
+		static $printed = false;
+		if ( $printed ) {
+			return;
+		}
+		$printed = true;
+		?>
+		<div id="g_id_onload"
+			data-client_id="<?php echo esc_attr( LGW_Settings::get( 'client_id' ) ); ?>"
+			data-login_uri="<?php echo esc_url( LGW_Settings::login_uri() ); ?>"
+			data-ux_mode="redirect"
+			data-auto_prompt="<?php echo $one_tap ? 'true' : 'false'; ?>"
+			data-itp_support="true"
+			data-use_fedcm_for_prompt="true"
+			data-cancel_on_tap_outside="true"></div>
+		<script>
+		(function () {
+			// Guarda a página atual para voltar a ela após o login (o POST do Google é cross-site, por isso SameSite=None).
+			try {
+				document.cookie = <?php echo wp_json_encode( LGW_Login::REDIRECT_CK ); ?> + '=' + encodeURIComponent(location.href.split('#')[0]) +
+					'; path=/; max-age=900; SameSite=None' + (location.protocol === 'https:' ? '; Secure' : '');
+			} catch (e) {}
+		})();
+		</script>
+		<script src="https://accounts.google.com/gsi/client" async defer></script>
+		<?php
+	}
+}
