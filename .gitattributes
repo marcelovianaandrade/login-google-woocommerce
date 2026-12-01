@@ -1,0 +1,4 @@
+# Arquivos fora do .zip gerado pelo GitHub (Source code)
+/tests          export-ignore
+/.gitattributes export-ignore
+/.gitignore     export-ignore
