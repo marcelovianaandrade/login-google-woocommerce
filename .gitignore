@@ -1,0 +1,16 @@
+# Credenciais e configurações locais
+.env
+.env.*
+*.json
+!composer.json
+!package.json
+
+# Ambiente / sistema
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
+vendor/
+*.zip
