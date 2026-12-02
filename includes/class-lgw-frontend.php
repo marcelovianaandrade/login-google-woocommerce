@@ -48,8 +48,9 @@ final class LGW_Frontend {
 			$out .= '<p class="lgw-google-login__error" role="alert">' . esc_html( LGW_Login::error_message( $err ) ) . '</p>';
 		}
 
+		// O botão é desenhado por JavaScript (renderButton) com a largura do cartão em que está.
 		$out .= sprintf(
-			'<div class="g_id_signin" data-type="standard" data-size="large" data-width="320" data-text="%s" data-shape="%s" data-theme="%s" data-logo_alignment="center" data-locale="pt-BR"></div>',
+			'<div class="lgw-google-login__button" data-text="%s" data-shape="%s" data-theme="%s"></div>',
 			esc_attr( LGW_Settings::get( 'btn_text' ) ),
 			esc_attr( LGW_Settings::get( 'btn_shape' ) ),
 			esc_attr( LGW_Settings::get( 'btn_theme' ) )
@@ -83,8 +84,9 @@ final class LGW_Frontend {
 		}
 		?>
 		<style id="lgw-css">
-			.lgw-google-login{display:flex;flex-direction:column;align-items:center;width:100%;margin:4px 0 12px;}
-			.lgw-google-login .g_id_signin{min-height:44px;display:flex;justify-content:center;max-width:100%;}
+			.lgw-google-login{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;}
+			.lgw-google-login__button{display:block;width:100%;min-height:44px;}
+			.lgw-google-login__button>div{margin-left:auto!important;margin-right:auto!important;}
 			.lgw-google-login__error{color:#b32d2e;margin:0 0 8px;text-align:center;font-size:14px;}
 			.lgw-google-login__divider{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 16px;color:#6b7280;font-size:13px;}
 			.lgw-google-login__divider::before,.lgw-google-login__divider::after{content:"";flex:1;height:1px;background:#d9dee3;}
@@ -123,14 +125,6 @@ final class LGW_Frontend {
 		}
 		$printed = true;
 		?>
-		<div id="g_id_onload"
-			data-client_id="<?php echo esc_attr( LGW_Settings::get( 'client_id' ) ); ?>"
-			data-login_uri="<?php echo esc_url( LGW_Settings::login_uri() ); ?>"
-			data-ux_mode="redirect"
-			data-auto_prompt="<?php echo $one_tap ? 'true' : 'false'; ?>"
-			data-itp_support="true"
-			data-use_fedcm_for_prompt="true"
-			data-cancel_on_tap_outside="true"></div>
 		<script>
 		(function () {
 			// Guarda a página atual para voltar a ela após o login (o POST do Google é cross-site, por isso SameSite=None).
@@ -138,9 +132,51 @@ final class LGW_Frontend {
 				document.cookie = <?php echo wp_json_encode( LGW_Login::REDIRECT_CK ); ?> + '=' + encodeURIComponent(location.href.split('#')[0]) +
 					'; path=/; max-age=900; SameSite=None' + (location.protocol === 'https:' ? '; Secure' : '');
 			} catch (e) {}
+
+			var cfg = <?php echo wp_json_encode( array( 'clientId' => LGW_Settings::get( 'client_id' ), 'loginUri' => LGW_Settings::login_uri(), 'oneTap' => (bool) $one_tap, 'maxWidth' => (int) LGW_Settings::get( 'btn_max_width' ) ) ); ?>;
+
+			// Largura aceita pelo Google: 200 a 400 px. Usa a largura disponível do cartão, com folga nas laterais.
+			function widthFor(el) {
+				var w = Math.floor(el.getBoundingClientRect().width) - 24;
+				var max = Math.min(400, cfg.maxWidth > 0 ? cfg.maxWidth : 400);
+				return Math.max(200, Math.min(max, w));
+			}
+
+			function renderAll() {
+				var els = document.querySelectorAll('.lgw-google-login__button');
+				for (var i = 0; i < els.length; i++) {
+					var el = els[i];
+					var w = widthFor(el);
+					if (String(w) === el.getAttribute('data-rendered')) { continue; }
+					el.innerHTML = '';
+					el.setAttribute('data-rendered', String(w));
+					google.accounts.id.renderButton(el, {
+						type: 'standard', size: 'large', width: w, locale: 'pt-BR', logo_alignment: 'center',
+						text: el.getAttribute('data-text') || 'continue_with',
+						shape: el.getAttribute('data-shape') || 'pill',
+						theme: el.getAttribute('data-theme') || 'outline'
+					});
+				}
+			}
+
+			window.lgwGoogleInit = function () {
+				if (!window.google || !google.accounts || !google.accounts.id) { return; }
+				google.accounts.id.initialize({
+					client_id: cfg.clientId,
+					login_uri: cfg.loginUri,
+					ux_mode: 'redirect',
+					itp_support: true,
+					use_fedcm_for_prompt: true,
+					cancel_on_tap_outside: true
+				});
+				renderAll();
+				if (cfg.oneTap) { google.accounts.id.prompt(); }
+				var t;
+				window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(renderAll, 250); });
+			};
 		})();
 		</script>
-		<script src="https://accounts.google.com/gsi/client" async defer></script>
+		<script src="https://accounts.google.com/gsi/client" async defer onload="window.lgwGoogleInit && window.lgwGoogleInit()"></script>
 		<?php
 	}
 }
