@@ -3,7 +3,7 @@
  * Plugin Name:       Login com Google para WooCommerce
  * Plugin URI:        https://github.com/marcelovianaandrade/login-google-woocommerce
  * Description:       Login e cadastro com a conta Google (Google Identity Services) para WordPress e WooCommerce. Valida o ID token no servidor, vincula clientes existentes pelo e-mail e cria contas de cliente.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Author:            Marcelo Andrade
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LGW_VERSION', '1.2.0' );
+define( 'LGW_VERSION', '1.2.1' );
 define( 'LGW_FILE', __FILE__ );
 define( 'LGW_DIR', plugin_dir_path( __FILE__ ) );
 
