@@ -57,6 +57,8 @@ final class LGW_Admin {
 		foreach ( $choices as $k => $allowed ) {
 			$out[ $k ] = ( isset( $in[ $k ] ) && in_array( $in[ $k ], $allowed, true ) ) ? $in[ $k ] : $out[ $k ];
 		}
+		$w = isset( $in['btn_max_width'] ) ? absint( $in['btn_max_width'] ) : 360;
+		$out['btn_max_width'] = $w ? max( 200, min( 400, $w ) ) : 360;
 		if ( $out['client_id'] && ! preg_match( '/\.apps\.googleusercontent\.com$/', $out['client_id'] ) ) {
 			add_settings_error( LGW_Settings::OPTION, 'client_id', 'O ID do cliente deve terminar em .apps.googleusercontent.com' );
 		}
@@ -143,7 +145,13 @@ final class LGW_Admin {
 							$select( 'btn_shape', array( 'pill' => 'Arredondado', 'rectangular' => 'Retangular' ) );
 							echo ' ';
 							$select( 'btn_theme', array( 'outline' => 'Claro', 'filled_blue' => 'Azul', 'filled_black' => 'Preto' ) );
+							printf(
+								'<p style="margin-top:10px;"><label>Largura máxima: <input type="number" min="200" max="400" step="10" class="small-text" name="%s[btn_max_width]" value="%d"> px</label></p>',
+								esc_attr( $name ),
+								(int) $o['btn_max_width']
+							);
 							?>
+							<p class="description">O botão se ajusta à largura do cartão onde aparece, sem passar deste limite (o Google aceita de 200 a 400 px).</p>
 						</td>
 					</tr>
 				</table>
