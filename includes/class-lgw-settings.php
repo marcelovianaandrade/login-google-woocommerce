@@ -24,6 +24,7 @@ final class LGW_Settings {
 			'btn_text'         => 'continue_with',
 			'btn_shape'        => 'pill',
 			'btn_theme'        => 'outline',
+			'btn_max_width'    => 360,
 		);
 	}
 
