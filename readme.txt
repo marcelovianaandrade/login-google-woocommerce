@@ -2,7 +2,7 @@
 Contributors: Marcelo Andrade
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 
 Login e cadastro com a conta Google para WordPress e WooCommerce, sem dependências externas. O ID token é validado no servidor.
@@ -30,6 +30,10 @@ Login e cadastro com a conta Google para WordPress e WooCommerce, sem dependênc
 Logs (com WP_DEBUG_LOG ativo): wp-content/debug.log, prefixo [Login Google WooCommerce].
 
 == Changelog ==
+
+= 1.2.1 =
+* Botão do Google se ajusta à largura do cartão onde aparece (antes tinha 320 px fixos e podia vazar ou ser cortado nas bordas).
+* Nova opção "Largura máxima" do botão (200 a 400 px, padrão 360).
 
 = 1.2.0 =
 * Menu próprio no painel com ícone de pessoa e chave.
