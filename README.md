@@ -18,6 +18,8 @@ Plugin para WordPress/WooCommerce que adiciona **login e cadastro com a conta Go
 | Qualquer lugar | Shortcode `[lgw_google_login]` (Elementor, modais, páginas) |
 | Todas as páginas | One Tap opcional (sugestão de login no canto da tela) |
 
+O botão se ajusta à largura do cartão em que aparece, com folga nas laterais, até a **largura máxima** definida na tela do plugin (200 a 400 px, padrão 360).
+
 ### Contas
 
 - **Cliente já cadastrado:** vinculado pelo e-mail (só e-mails verificados pelo Google). Depois do primeiro login, o vínculo usa o identificador fixo da conta Google (`sub`).
