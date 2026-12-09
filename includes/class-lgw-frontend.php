@@ -85,8 +85,10 @@ final class LGW_Frontend {
 		?>
 		<style id="lgw-css">
 			.lgw-google-login{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;}
-			.lgw-google-login__button{display:block;width:100%;min-height:44px;}
-			.lgw-google-login__button>div{margin-left:auto!important;margin-right:auto!important;}
+			.lgw-google-login__button{display:flex!important;justify-content:center;width:100%;min-height:44px;}
+			.lgw-google-login__button>div{flex:0 0 auto;width:auto!important;margin:0!important;}
+			/* Temas e construtores (ex.: Elementor) aplicam max-width/width 100% a todo iframe e cortam o botão do Google. */
+			.lgw-google-login__button iframe{max-width:none!important;width:auto;}
 			.lgw-google-login__error{color:#b32d2e;margin:0 0 8px;text-align:center;font-size:14px;}
 			.lgw-google-login__divider{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 16px;color:#6b7280;font-size:13px;}
 			.lgw-google-login__divider::before,.lgw-google-login__divider::after{content:"";flex:1;height:1px;background:#d9dee3;}
