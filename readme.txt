@@ -2,7 +2,7 @@
 Contributors: Marcelo Andrade
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 
 Login e cadastro com a conta Google para WordPress e WooCommerce, sem dependências externas. O ID token é validado no servidor.
@@ -30,6 +30,9 @@ Login e cadastro com a conta Google para WordPress e WooCommerce, sem dependênc
 Logs (com WP_DEBUG_LOG ativo): wp-content/debug.log, prefixo [Login Google WooCommerce].
 
 == Changelog ==
+
+= 1.2.3 =
+* Botão não é mais cortado na lateral direita (ex.: Firefox) nem fica alinhado à esquerda em sites com Elementor, que aplica largura 100% a todos os iframes.
 
 = 1.2.2 =
 * One Tap no Firefox (e outros navegadores sem FedCM): a sugestão de login não fica mais escondida atrás do cabeçalho fixo do tema. O plugin cria o próprio contêiner, acima de tudo na página.
