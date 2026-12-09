@@ -93,6 +93,10 @@ final class LGW_Frontend {
 			.lgw-google-login--checkout{margin:0 0 20px;text-align:center;}
 			.lgw-google-login--checkout p{margin:0 0 6px;}
 			#loginform .lgw-google-login{margin:8px 0 16px;}
+			/* One Tap em navegadores sem FedCM (ex.: Firefox): o Google desenha o quadro dentro da página. Fica acima do cabeçalho fixo do tema. */
+			#lgw-onetap{position:fixed;right:16px;top:<?php echo (int) LGW_Settings::get( 'onetap_top' ); ?>px;z-index:2147483647;}
+			#credential_picker_container{z-index:2147483647!important;}
+			@media (max-width:600px){#lgw-onetap{top:auto;bottom:0;left:0;right:0;}}
 		</style>
 		<?php
 	}
@@ -125,6 +129,7 @@ final class LGW_Frontend {
 		}
 		$printed = true;
 		?>
+		<?php if ( $one_tap ) : ?><div id="lgw-onetap"></div><?php endif; ?>
 		<script>
 		(function () {
 			// Guarda a página atual para voltar a ela após o login (o POST do Google é cross-site, por isso SameSite=None).
@@ -167,7 +172,8 @@ final class LGW_Frontend {
 					ux_mode: 'redirect',
 					itp_support: true,
 					use_fedcm_for_prompt: true,
-					cancel_on_tap_outside: true
+					cancel_on_tap_outside: true,
+					prompt_parent_id: cfg.oneTap ? 'lgw-onetap' : undefined
 				});
 				renderAll();
 				if (cfg.oneTap) { google.accounts.id.prompt(); }
