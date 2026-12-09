@@ -25,6 +25,7 @@ final class LGW_Settings {
 			'btn_shape'        => 'pill',
 			'btn_theme'        => 'outline',
 			'btn_max_width'    => 360,
+			'onetap_top'       => 100,
 		);
 	}
 
