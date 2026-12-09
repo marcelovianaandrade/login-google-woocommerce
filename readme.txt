@@ -2,7 +2,7 @@
 Contributors: Marcelo Andrade
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 
 Login e cadastro com a conta Google para WordPress e WooCommerce, sem dependências externas. O ID token é validado no servidor.
@@ -30,6 +30,10 @@ Login e cadastro com a conta Google para WordPress e WooCommerce, sem dependênc
 Logs (com WP_DEBUG_LOG ativo): wp-content/debug.log, prefixo [Login Google WooCommerce].
 
 == Changelog ==
+
+= 1.2.2 =
+* One Tap no Firefox (e outros navegadores sem FedCM): a sugestão de login não fica mais escondida atrás do cabeçalho fixo do tema. O plugin cria o próprio contêiner, acima de tudo na página.
+* Nova opção "Distância do topo do One Tap" (padrão 100 px).
 
 = 1.2.1 =
 * Botão do Google se ajusta à largura do cartão onde aparece (antes tinha 320 px fixos e podia vazar ou ser cortado nas bordas).
