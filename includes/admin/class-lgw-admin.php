@@ -59,6 +59,7 @@ final class LGW_Admin {
 		}
 		$w = isset( $in['btn_max_width'] ) ? absint( $in['btn_max_width'] ) : 360;
 		$out['btn_max_width'] = $w ? max( 200, min( 400, $w ) ) : 360;
+		$out['onetap_top']    = isset( $in['onetap_top'] ) ? min( 400, absint( $in['onetap_top'] ) ) : 100;
 		if ( $out['client_id'] && ! preg_match( '/\.apps\.googleusercontent\.com$/', $out['client_id'] ) ) {
 			add_settings_error( LGW_Settings::OPTION, 'client_id', 'O ID do cliente deve terminar em .apps.googleusercontent.com' );
 		}
@@ -122,6 +123,12 @@ final class LGW_Admin {
 							$check( 'loc_myaccount', 'WooCommerce: Minha Conta (login e cadastro) e login do checkout' );
 							$check( 'loc_checkout', 'WooCommerce: topo do checkout para visitantes' );
 							$check( 'one_tap', 'One Tap: sugerir login no canto da tela em todas as páginas' );
+							printf(
+								'<p style="margin:4px 0 0 24px;"><label>Distância do topo do One Tap: <input type="number" min="0" max="400" step="10" class="small-text" name="%s[onetap_top]" value="%d"> px</label></p>',
+								esc_attr( $name ),
+								(int) $o['onetap_top']
+							);
+							echo '<p class="description" style="margin-left:24px;">Usada em navegadores que mostram o One Tap dentro da página (ex.: Firefox). Ajuste para ficar abaixo do cabeçalho fixo do site.</p>';
 							?>
 							<p class="description">Em qualquer lugar: shortcode <code>[lgw_google_login]</code>.</p>
 						</td>
